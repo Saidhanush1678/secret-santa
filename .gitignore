@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+santa.db
+.secret_key

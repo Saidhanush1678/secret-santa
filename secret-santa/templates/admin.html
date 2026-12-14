@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Admin · Secret Santa{% endblock %}
+{% block scene %}dash{% endblock %}
+{% block content %}
+<section class="admin">
+  <h1>Admin</h1>
+  <div class="stats">
+    <div class="panel stat"><b>{{ people|length }}</b><span>participants</span></div>
+    <div class="panel stat"><b>{{ 'Final' if status == 'finalized' else 'Open' }}</b><span>draw status</span></div>
+    <div class="panel stat"><b>{% if status == 'finalized' %}{{ scratched }}/{{ people|length }}{% else %}-{% endif %}</b><span>cards scratched</span></div>
+  </div>
+
+  <div class="grid-2">
+    <form class="panel form" method="post" action="{{ url_for('admin_settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>Draw settings</h2>
+      <label>Draw date (cards unlock on this day)<input type="date" name="draw_date" value="{{ draw_iso }}" required></label>
+      <label>Gift budget<input name="budget" value="{{ budget }}" maxlength="40" required></label>
+      <button class="btn primary" type="submit">Save settings</button>
+    </form>
+
+    <div class="panel">
+      <h2>The draw</h2>
+      {% if status != 'finalized' %}
+        <p>Randomly pairs everyone so nobody gets themselves. Registration closes once you finalize.</p>
+        <form method="post" action="{{ url_for('admin_draw') }}" onsubmit="return confirm('Finalize the draw for {{ people|length }} people? Registration will close.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn primary" type="submit" {% if people|length < 3 %}disabled{% endif %}>Finalize the draw</button>
+        </form>
+        {% if people|length < 3 %}<p class="muted">Needs at least 3 participants.</p>{% endif %}
+      {% else %}
+        <p>Draw finalized. Cards {% if phase == 'ready' %}are live now{% else %}unlock on {{ draw_date }}{% endif %}.</p>
+        <div class="actions">
+          <a class="btn primary" href="{{ url_for('admin_export') }}">Download Excel</a>
+          <form method="post" action="{{ url_for('admin_reset') }}" onsubmit="return confirm('Reset the draw? All pairings will be deleted.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn ghost" type="submit">Reset draw</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Participants</h2>
+    {% if people %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Gift wish</th>{% if status == 'finalized' %}<th>Scratched</th>{% else %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for p in people %}
+          <tr>
+            <td>{{ p.name }}</td><td>{{ p.email }}</td><td>{{ p.department }}</td><td>{{ p.wish }}</td>
+            <td>
+              {% if status == 'finalized' %}{{ 'Yes' if p.revealed_at else 'Not yet' }}
+              {% else %}
+              <form method="post" action="{{ url_for('admin_delete', uid=p.id) }}" onsubmit="return confirm('Remove {{ p.name }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="linkbtn danger" type="submit">Remove</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="muted">Nobody has registered yet. Share the site link with your team.</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

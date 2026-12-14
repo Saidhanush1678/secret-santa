@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Who's your Secret Santa?</h1>
+    <p class="lede">Join the office gift exchange. When the draw goes live, a scratch card lands on your dashboard and tells you who you're gifting and what they'd love.</p>
+    <div class="actions">
+      {% if user %}
+        <a class="btn primary" href="{{ url_for('dashboard') }}">Open my dashboard</a>
+      {% else %}
+        <a class="btn primary" href="{{ url_for('register') }}">Join the exchange</a>
+        <a class="btn ghost" href="{{ url_for('login') }}">Log in</a>
+      {% endif %}
+    </div>
+    <dl class="facts">
+      <div><dt>Draw day</dt><dd>{{ draw_date }}</dd></div>
+      <div><dt>Gift budget</dt><dd>{{ budget }}</dd></div>
+      <div><dt>Joined so far</dt><dd>{{ count }}</dd></div>
+    </dl>
+  </div>
+</section>
+{% endblock %}
